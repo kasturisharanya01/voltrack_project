@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Appliance - Volt Track{% endblock %}
+
+{% block content %}
+<div class="glass-card animate-fade-in-up" style="max-width: 600px; margin: 0 auto;">
+    <h2><i class="ph ph-pencil-simple"></i> Edit Appliance</h2>
+    <form method="post" id="appliance-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.category.id_for_label }}">Category</label>
+            {{ form.category }}
+        </div>
+        
+        <div class="form-group" id="custom-name-container" style="display: none;">
+            <label for="{{ form.custom_name.id_for_label }}">Appliance Name</label>
+            {{ form.custom_name }}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.watts.id_for_label }}"><i class="ph ph-lightning"></i> Power (Watts)</label>
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;">{{ form.watts }}</div>
+                <button type="button" id="btn-suggest" class="btn btn-outline"><i class="ph ph-magic-wand"></i> Suggest Value</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.85rem;">
+                <span id="suggest-result" class="text-secondary"></span>
+                <a href="#" id="btn-help-watts" style="color: var(--secondary-color);">Don't know watts?</a>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.usage_frequency.id_for_label }}"><i class="ph ph-clock"></i> Usage Frequency</label>
+            {{ form.usage_frequency }}
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline" style="flex: 1; text-align: center;">Cancel</a>
+            <button type="submit" class="btn btn-primary" style="flex: 1;"><i class="ph ph-check-circle"></i> Save Changes</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal -->
+<div id="helpModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>How to find your appliance's wattage?</h3>
+        <ul style="margin-top: 1rem; padding-left: 1.5rem; color: var(--text-secondary);">
+            <li class="mb-2"><strong>Check back side label:</strong> Most appliances have a sticker or metal plate on the back or bottom showing technical specifications including Watts (W).</li>
+            <li><strong>Refer manufacturer website:</strong> If you know the model number, you can easily find the exact wattage by searching for the manual online.</li>
+        </ul>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const categorySelect = document.getElementById('appliance-category');
+        const customNameContainer = document.getElementById('custom-name-container');
+        const customNameInput = document.getElementById('{{ form.custom_name.id_for_label }}');
+        
+        // Handle "Other" category
+        function toggleCustomName() {
+            if (categorySelect.value === 'Other') {
+                customNameContainer.style.display = 'block';
+                customNameInput.required = true;
+            } else {
+                customNameContainer.style.display = 'none';
+                customNameInput.required = false;
+                // Don't clear the value immediately in edit mode unless they actually change it away from Other
+            }
+        }
+        
+        categorySelect.addEventListener('change', function() {
+            toggleCustomName();
+            if (categorySelect.value !== 'Other') {
+                customNameInput.value = '';
+            }
+        });
+        
+        toggleCustomName(); // Initial check
+        
+        // Handle Suggest Value
+        const suggestBtn = document.getElementById('btn-suggest');
+        const suggestResult = document.getElementById('suggest-result');
+        const wattsInput = document.getElementById('appliance-watts');
+        
+        suggestBtn.addEventListener('click', function() {
+            const category = categorySelect.value;
+            if (!category || category === 'Other') {
+                suggestResult.textContent = 'Please select a specific category first.';
+                return;
+            }
+            
+            fetch(`/suggest-watts/?category=${category}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        wattsInput.value = data.suggested_watts;
+                        suggestResult.textContent = `Applied avg value. Normal range is ${data.range}`;
+                    } else {
+                        suggestResult.textContent = 'No suggestions available for this category.';
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    suggestResult.textContent = 'Error fetching suggestion.';
+                });
+        });
+        
+        // Modal logic
+        const modal = document.getElementById("helpModal");
+        const btn = document.getElementById("btn-help-watts");
+        const span = document.getElementsByClassName("close")[0];
+
+        btn.onclick = function(e) {
+            e.preventDefault();
+            modal.style.display = "flex";
+        }
+
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    });
+</script>
+{% endblock %}

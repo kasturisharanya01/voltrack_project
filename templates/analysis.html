@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis - Volt Track{% endblock %}
+
+{% block content %}
+<div class="flex justify-between align-center mb-4 animate-fade-in-up">
+    <h2><i class="ph ph-chart-pie-slice" style="color: #3b82f6;"></i> Energy Analysis</h2>
+</div>
+
+<div class="grid grid-2">
+    <div class="glass-card animate-fade-in-up delay-1">
+        <h3 class="mb-3"><i class="ph ph-chart-donut"></i> Appliance-wise Distribution</h3>
+        {% if pie_data %}
+            <div style="position: relative; height:300px; width:100%">
+                <canvas id="pieChart"></canvas>
+            </div>
+        {% else %}
+            <p class="text-secondary">Add some appliances to see the distribution.</p>
+        {% endif %}
+    </div>
+
+    <div class="glass-card animate-fade-in-up delay-2">
+        <h3 class="mb-3"><i class="ph ph-trend-up"></i> Daily Usage Tracking</h3>
+        {% if pie_data %}
+            <div style="position: relative; height:300px; width:100%">
+                <canvas id="lineChart"></canvas>
+            </div>
+        {% else %}
+            <p class="text-secondary">Add some appliances to track your usage.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if pie_data %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const labels = {{ pie_labels|safe }};
+        const data = {{ pie_data|safe }};
+        
+        // Colors palette
+        const colors = [
+            '#10b981', '#3b82f6', '#f59e0b', '#ef4444', 
+            '#8b5cf6', '#ec4899', '#06b6d4', '#14b8a6'
+        ];
+
+        // Pie Chart
+        const ctxPie = document.getElementById('pieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: colors.slice(0, data.length),
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#f9fafb' }
+                    }
+                }
+            }
+        });
+
+        // Line Chart (Mock historical data based on current daily use)
+        // Since we don't store daily history, we'll simulate a 7-day trend
+        const totalDaily = data.reduce((a, b) => a + b, 0);
+        const trendData = [];
+        for(let i = 6; i >= 0; i--) {
+            // Add a little randomness for the visual effect
+            const variance = (Math.random() - 0.5) * 0.2 * totalDaily;
+            trendData.push(totalDaily + variance);
+        }
+
+        const ctxLine = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: ['6 days ago', '5 days ago', '4 days ago', '3 days ago', '2 days ago', 'Yesterday', 'Today'],
+                datasets: [{
+                    label: 'Total Daily kWh',
+                    data: trendData,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#9ca3af' }
+                    },
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#9ca3af' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

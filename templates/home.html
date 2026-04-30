@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero">
+    <h1>Track Your Power.<br>Save Your Money.</h1>
+    <p>Volt Track helps you monitor your home appliance usage, predict your electricity bills, and offers smart tips to reduce energy consumption.</p>
+    <div class="mt-4">
+        <a href="{% url 'register' %}" class="btn btn-primary" style="font-size: 1.25rem; padding: 1rem 2.5rem;">Get Started Now</a>
+    </div>
+</div>
+
+<div class="grid grid-3 mt-4">
+    <div class="glass-card text-center animate-fade-in-up delay-1">
+        <i class="ph ph-activity" style="font-size: 3rem; color: var(--success-green); margin-bottom: 1rem; display: block;"></i>
+        <h3>Monitor Usage</h3>
+        <p class="text-secondary">Keep an eye on the daily and monthly energy consumption of all your appliances.</p>
+    </div>
+    <div class="glass-card text-center animate-fade-in-up delay-2">
+        <i class="ph ph-calculator" style="font-size: 3rem; color: #3b82f6; margin-bottom: 1rem; display: block;"></i>
+        <h3>Predict Bills</h3>
+        <p class="text-secondary">Know what to expect at the end of the month with our accurate cost prediction engine.</p>
+    </div>
+    <div class="glass-card text-center animate-fade-in-up delay-3">
+        <i class="ph ph-lightbulb-filament" style="font-size: 3rem; color: #f59e0b; margin-bottom: 1rem; display: block;"></i>
+        <h3>Smart Tips</h3>
+        <p class="text-secondary">Receive personalized advice to optimize your usage and save money on your electricity bills.</p>
+    </div>
+</div>
+{% endblock %}

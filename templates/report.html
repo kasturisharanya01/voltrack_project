@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Monthly Reports - Volt Track{% endblock %}
+
+{% block content %}
+<div class="flex justify-between align-center mb-4 animate-fade-in-up">
+    <h2><i class="ph ph-file-text" style="color: #6366f1;"></i> Monthly Summary</h2>
+    <a href="{% url 'download_report' %}" class="btn btn-primary" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 5px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF Report
+    </a>
+</div>
+
+<div class="glass-card mb-4 animate-fade-in-up delay-1">
+    <div class="flex justify-between align-center">
+        <div>
+            <h3 class="mb-1"><i class="ph ph-calendar"></i> Current Month Projection</h3>
+            <p class="text-secondary">{{ date|date:"F Y" }}</p>
+        </div>
+        <div class="text-right">
+            <h2 style="color: var(--success-green); margin-bottom: 0;">{{ total_monthly_kwh }} kWh</h2>
+            <p class="text-secondary">Estimated Total</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card animate-fade-in-up delay-2">
+    <h3><i class="ph ph-list-dashes"></i> Appliance Breakdown</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Appliance</th>
+                <th>Daily Usage</th>
+                <th>Monthly Projection</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in appliances %}
+            <tr>
+                <td><strong>{% if app.category == 'Other' %}{{ app.custom_name }}{% else %}{{ app.category }}{% endif %}</strong></td>
+                <td>{{ app.daily_kwh|floatformat:2 }} kWh</td>
+                <td>{{ app.monthly_kwh|floatformat:2 }} kWh</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

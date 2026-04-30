@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Tips - Volt Track{% endblock %}
+
+{% block content %}
+<div class="flex justify-between align-center mb-4 animate-fade-in-up">
+    <h2><i class="ph ph-lightbulb" style="color: #f59e0b;"></i> Smart Energy Tips</h2>
+</div>
+
+{% if dynamic_tips %}
+<div class="glass-card mb-4 animate-fade-in-up delay-1" style="border-left: 4px solid var(--primary-color);">
+    <h3 class="mb-2">Personalized Suggestions</h3>
+    <ul style="list-style-type: none;">
+        {% for tip in dynamic_tips %}
+        <li class="mb-2" style="display: flex; gap: 10px; align-items: start;">
+            <i class="ph ph-star" style="color: var(--primary-color); margin-top: 3px;"></i> {{ tip }}
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="grid grid-2">
+    <div class="glass-card animate-fade-in-up delay-2">
+        <h4 class="mb-2" style="color: var(--success-green);"><i class="ph ph-lamp"></i> Lighting</h4>
+        <p class="text-secondary">Switch to LED bulbs. They use up to 90% less energy and last 25 times longer than traditional incandescent bulbs. Turn off lights when leaving a room.</p>
+    </div>
+    <div class="glass-card animate-fade-in-up delay-3">
+        <h4 class="mb-2" style="color: var(--success-green);"><i class="ph ph-thermometer"></i> Cooling & Heating</h4>
+        <p class="text-secondary">Keep your thermostat at 24°C in summer. Clean AC filters monthly to ensure efficient airflow. Use ceiling fans instead of AC when possible.</p>
+    </div>
+    <div class="glass-card animate-fade-in-up delay-4">
+        <h4 class="mb-2" style="color: var(--success-green);"><i class="ph ph-desktop"></i> Electronics</h4>
+        <p class="text-secondary">Unplug devices when not in use. Many appliances draw "phantom power" even when turned off. Use smart power strips to cut off power completely.</p>
+    </div>
+    <div class="glass-card animate-fade-in-up delay-4">
+        <h4 class="mb-2" style="color: var(--success-green);"><i class="ph ph-washing-machine"></i> Appliances</h4>
+        <p class="text-secondary">Run full loads in your washing machine and dishwasher. Maintain proper clearance behind refrigerators for optimal heat exchange.</p>
+    </div>
+</div>
+{% endblock %}
